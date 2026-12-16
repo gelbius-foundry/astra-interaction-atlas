@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 40 40">
+  <g fill="white">
+    <path id="ray" d="M-2-19H2L1 0 2 19H-2L-1 0Z"/>
+    <use href="#ray" transform="rotate(22.5)"/><use href="#ray" transform="rotate(45)"/>
+    <use href="#ray" transform="rotate(67.5)"/><use href="#ray" transform="rotate(90)"/>
+    <use href="#ray" transform="rotate(112.5)"/><use href="#ray" transform="rotate(135)"/>
+    <use href="#ray" transform="rotate(157.5)"/>
+  </g>
+</svg>
