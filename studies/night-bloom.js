@@ -21,8 +21,8 @@ export default function bloom({canvas,desk,invalidate}) {
   reset.onclick=()=>{last=0;beats.length=0;refresh()}
   species.onchange=refresh
   function sketch(){
-    status.value=`${beats.length} petals`
-    const d=plate.width=plate.height=Math.round(Math.min(canvas.width,canvas.height*1.23))
+    status.value=`${beats.length} petal${beats.length===1?'':'s'}`
+    const d=plate.width=plate.height=Math.round(Math.min(canvas.width,canvas.height*.995))
     g.translate(d/2,d/2)
     g.scale(d/1000,d/1000)
     const hue=[330,248,9][species.selectedIndex]
@@ -82,7 +82,7 @@ export default function bloom({canvas,desk,invalidate}) {
     draw(t){
       if(changed){sketch();changed=false}
       const {width:w,height:h}=canvas
-      c.fillStyle='#0a040e'
+      c.fillStyle='#000'
       c.fillRect(0,0,w,h)
       c.save()
       c.translate(w/2,h/2)

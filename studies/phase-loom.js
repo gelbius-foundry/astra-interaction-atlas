@@ -94,7 +94,7 @@ function renderer(canvas,img) {
   if (!gl) {
     const c = canvas.getContext('2d')
     return (t,[x,y],e) => {
-      const w = Math.min(canvas.width,canvas.height*1.48)
+      const w = Math.min(canvas.width,canvas.height*1.31)
       c.fillStyle = '#000'
       c.fillRect(0,0,canvas.width,canvas.height)
       c.save()
@@ -122,8 +122,8 @@ function renderer(canvas,img) {
     float hash(vec2 p) { return fract(sin(dot(p,vec2(23.52,67.13)))*1754.327); }
     void main(){
       vec2 uv=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)/size;
-      float w=min(size.x*1.06,size.y*1.49);
-      vec2 p=(uv-vec2(.5,.475))*size/w;
+      float w=min(size.x*1.045,size.y*1.31);
+      vec2 p=(uv-vec2(.5,.49))*size/w;
       vec2 v=(uv-hand)*size/w;
       float pull=energy*exp(-7.*dot(v,v));
       float a=.04*sin(t*.47+7.*p.x)+.04*cos(t*.64+6.*p.y)+1.8*pull;
@@ -139,6 +139,7 @@ function renderer(canvas,img) {
       float z=hash(cell);
       float dust=1.-smoothstep(.0,.016+.041*z,length(fract(grid)-.5));
       col+=dust*z*z*(.5+.4*sin(t*1.3+z*60.))*vec3(.52,.71,1.)*(1.-smoothstep(.28,.51,length(p)));
+      col*=smoothstep(.0,.06,min(uv.y,1.-uv.y));
       gl_FragColor=vec4(col,1.);
     }`)
   gl.linkProgram(program)

@@ -53,20 +53,25 @@ for (const [i, s] of studies.entries()) {
 }
 
 function updateMotion() {
-  const text = paused ? 'Resume motion' : 'Pause motion'
+  const stopped = paused || current?.frozen
+  const text = stopped ? 'Resume motion' : 'Pause motion'
   $('#motion').setAttribute('aria-label', text)
   $('#motion').title = text
-  $('#motion use').setAttribute('href', paused ? '#play' : '#pause')
+  $('#motion use').setAttribute('href', stopped ? '#play' : '#pause')
   if (paused) current?.stop?.()
 }
 function step(delta) {
   const study = studies[(index + delta + studies.length) % studies.length]
   location.hash = (open ? 'study/' : '') + study.slug
 }
-$('#motion').onclick = () => { paused = !paused; updateMotion() }
+$('#motion').onclick = () => {
+  paused = current?.frozen ? false : !paused
+  if (!paused) current.resume?.()
+  updateMotion()
+}
 $('#prev').onclick = () => step(-1)
 $('#next').onclick = () => step(1)
-$('#about').onclick = () => dialog.showModal()
+$('#about').onclick = () => { current.stop?.(); dialog.showModal() }
 dialog.onclick = e => { if (e.target === dialog) dialog.close() }
 function invalidate() { dirty = true }
 
@@ -104,7 +109,7 @@ function route() {
     canvas.tabIndex = 0
     canvas.setAttribute('aria-label', s.title + '. ' + s.guide + ' Use arrow keys and Space while focused.')
     stage.replaceChildren(canvas)
-    current = s.create({canvas, desk, invalidate, reduced, resume() { paused=false; updateMotion() }})
+    current = s.create({canvas, desk, invalidate, updateMotion, resume() { paused=false; updateMotion() }})
     desk.append(saveButton)
     bindPointer(canvas)
     time = 0
@@ -112,6 +117,7 @@ function route() {
   updateMotion()
   resize()
   if (open) stage.firstChild.focus({preventScroll:true})
+  else stage.firstChild.blur()
 }
 
 function resize() {
@@ -146,6 +152,7 @@ function bindPointer(canvas) {
     }
   }
   canvas.onkeydown = e => {
+    if (!open && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return
     if (e.key !== ' ' && !e.key.startsWith('Arrow')) return
     e.preventDefault()
     e.stopPropagation()
@@ -156,6 +163,7 @@ function bindPointer(canvas) {
     invalidate()
   }
   canvas.onkeyup = e => {
+    if (!open && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return
     if (e.key === ' ' || e.key.startsWith('Arrow')) {
       current.input('up',x,y)
       invalidate()
@@ -178,7 +186,7 @@ window.onkeydown = e => {
 }
 function frame(now) {
   requestAnimationFrame(frame)
-  if (!dirty && (paused || dialog.open || now-last < 1000/(current.fps || 40))) return
+  if (!dirty && (paused || current.frozen || dialog.open || now-last < 1000/(current.fps || 40))) return
   if (!paused && !dialog.open) time += Math.min(60,now-last)/1000
   last = now
   dirty = false

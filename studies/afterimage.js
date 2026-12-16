@@ -1,8 +1,7 @@
-export default function afterimage({canvas,desk,invalidate,resume}) {
-  desk.innerHTML = `<button>Freeze</button>
-    <input type="range" min="0" max="14" value="0" aria-label="Film frame">
+export default function afterimage({canvas,desk,invalidate,updateMotion}) {
+  desk.innerHTML = `<input type="range" min="0" max="14" value="0" aria-label="Film frame">
     <output></output><select aria-label="Ink"><option>Vermilion</option><option>Cobalt</option><option>Newsprint</option></select>`
-  const [toggle, scrub, status, ink] = desk.children
+  const [scrub, status, ink] = desk.children
   const palettes = [['#ff4a23','#180e0c','#ffdab3'],['#1c33ef','#fffbed','#11112a'],['#dedccf','#1b1a18','#ee3823']]
   const c = canvas.getContext('2d')
   const sheet = new Image()
@@ -33,13 +32,14 @@ export default function afterimage({canvas,desk,invalidate,resume}) {
   let frame = 2, count = 4, held = false, prev = 0
   function hold(value) {
     held = value
-    toggle.textContent = value ? 'Run film' : 'Freeze'
+    updateMotion()
     invalidate()
   }
-  toggle.onclick = () => { if(held) resume(); hold(!held) }
   scrub.oninput = () => { frame = Number(scrub.value); hold(true) }
   return {
     fps: 18,
+    get frozen(){return held},
+    resume(){hold(false)},
     input(kind,x,y) {
       if (kind === 'up') return
       frame = x*14
@@ -57,8 +57,8 @@ export default function afterimage({canvas,desk,invalidate,resume}) {
       c.fillStyle = paper
       c.fillRect(0,0,w,h)
       if (!layers[0].width || !sheet.naturalWidth) return
-      const size = Math.min(w*.88,h*1.4)
-      const cy = h*.52
+      const size = Math.min(w*.88,h*1.33)
+      const cy = h*.49
       const shift = size*.035
       for(let i=count;i>=0;i--){
         c.globalAlpha = i===0 ? 1 : .58*(1-i/(count+1))+.13

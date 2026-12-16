@@ -24,8 +24,8 @@ nav{gap:31px}
 .git{height:40px;padding:0 16px;gap:9px}
 .git svg{width:17px}
 .git svg:last-child{width:14px;margin-left:1px}
-.hero{position:relative;flex:1;display:flex;align-items:center;min-height:clamp(420px,35vw,660px)}
-#stage{position:absolute;width:72%;height:116%;right:-4%;top:-9%;display:grid;place-items:center;isolation:isolate}
+.hero{position:relative;flex:1;display:flex;align-items:center;min-height:clamp(380px,26vw,580px)}
+#stage{position:absolute;width:72%;height:111%;right:-4%;top:-6%;display:grid;place-items:center;isolation:isolate}
 #stage canvas{position:absolute;display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none}
 #stage canvas:active{cursor:grabbing}
 body[data-art="phase-loom"] #stage,body[data-art="night-bloom"] #stage{mix-blend-mode:screen}
@@ -36,12 +36,13 @@ body[data-art="phase-loom"] main{background:radial-gradient(ellipse 44% 48% at 6
 .eyebrow i{background:var(--accent);width:7px;height:7px;border-radius:50%;box-shadow:0 0 13px color-mix(in srgb,var(--accent) 65%,transparent)}
 .eyebrow b{color:#787b86;font-weight:400}
 h1,h2,p{margin:0}
-h1{font-weight:550;font-size:clamp(64px,7.25vw,150px);letter-spacing:-.078em;line-height:1.08;margin:20px 0 22px -.055em}
+h1{font-weight:550;font-size:clamp(58px,7.25vw,150px);letter-spacing:-.07em;word-spacing:.065em;line-height:1.08;margin:20px 0 22px -.055em}
+@media(min-width:761px){body:not(.open)[data-art="tidal-memory"] h1{font-size:min(6.48vw,132px)}}
 #copy{color:#b4b6c0;font-size:clamp(17px,1.29vw,23px);line-height:1.6;letter-spacing:-.018em;width:min(24em,33vw);text-wrap:pretty}
 .enter{background:#f9f9fb;color:#090a0c;margin-top:34px;font-weight:700;font-size:15px;letter-spacing:-.25px;padding:0 24px;height:54px;gap:23px;pointer-events:auto}
 .enter svg{width:18px;stroke-width:2}
 .enter:hover{background:var(--accent)}
-.hint{position:absolute;bottom:1%;right:32%;transform:translateX(50%);gap:8px;pointer-events:none;color:#b4b8c2;letter-spacing:.2px;transition:opacity .3s}
+.hint{position:absolute;bottom:-2%;right:32%;transform:translateX(50%);gap:8px;pointer-events:none;color:#b4b8c2;letter-spacing:.2px;transition:opacity .3s}
 .hint svg{width:16px}
 .shelf{position:relative;z-index:1;padding:clamp(12px,2svh,36px) 0 clamp(30px,5.3svh,76px);pointer-events:none}
 .shelf button,#rail,.shelf a{pointer-events:auto}
@@ -53,6 +54,7 @@ h1{font-weight:550;font-size:clamp(64px,7.25vw,150px);letter-spacing:-.078em;lin
 .circle:hover,.git:hover,#desk button:hover{background:#ffffff15;border-color:#ffffff75}
 #motion{margin-right:9px;border-color:transparent;color:#acafbb}
 #motion svg{width:17px}
+[data-art="glyph-press"] #motion{display:none}
 #rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.45vw}
 #rail a{display:block;min-width:0;color:#c1c4cd;font-size:clamp(14px,1.1vw,20px);font-weight:600;letter-spacing:-.02em}
 .thumb{display:block;overflow:hidden;aspect-ratio:2.05;border-radius:12px;position:relative;background:#0e0e16;margin-bottom:14px}
@@ -72,13 +74,11 @@ body:not(.open):is([data-art="afterimage"],[data-art="tidal-memory"],[data-art="
 body:not(.open):is([data-art="afterimage"],[data-art="tidal-memory"],[data-art="glyph-press"]) .hint{right:27.5%;bottom:7%;background:#08090bd9;color:white;padding:5px 12px;border-radius:30px}
 .open :is(.brand,.enter,#rail,.row h2,.hint,.eyebrow){display:none}
 .open #back{display:flex;font-size:16px}
-.open .hero{min-height:450px;align-items:flex-start}
-.open #stage{inset:0;width:100%;height:100%;overflow:hidden;border-radius:18px;background:black}
-.open .intro{padding:24px;max-width:355px;text-shadow:0 1px 8px #0009}
-.open h1{font-size:34px;letter-spacing:-.055em;margin:0 0 9px}
-.open #copy{font-size:14px;width:auto;color:#eeedf3}
-.open:is([data-art="afterimage"],[data-art="glyph-press"],[data-art="tidal-memory"]) .intro{background:linear-gradient(140deg,#000b,transparent 82%);max-width:100%;width:100%;padding-bottom:52px}
-.open #copy{max-width:300px}
+.open .hero{min-height:460px;flex-direction:column-reverse;align-items:stretch}
+.open #stage{position:relative;inset:auto;width:100%;height:auto;flex:1;overflow:hidden;border-radius:18px;background:black}
+.open .intro{display:flex;align-items:center;gap:24px;padding:10px 0 24px}
+.open h1{font-size:36px;letter-spacing:-.055em;margin:0;flex-shrink:0}
+.open #copy{font-size:14px;width:auto;color:#bdbfca;max-width:500px;border-left:1px solid var(--line);padding-left:24px}
 .open .shelf{position:absolute;right:var(--pad);top:0;height:clamp(78px,11svh,124px);padding:0;display:flex}
 .open .row{margin:0}
 .open nav{margin-right:183px}
@@ -97,6 +97,13 @@ dialog h2{font-size:32px;letter-spacing:-1.6px;margin-top:20px}
 dialog p{font-size:15px;line-height:1.6;color:#d1d2d9;margin:16px 0}
 dialog a{display:inline;text-decoration:underline}
 dialog small{color:var(--muted)}
+@media(min-width:761px) and (max-height:810px){
+  .shelf{padding:12px 0 26px}
+  .row{margin-bottom:16px}
+  .thumb{aspect-ratio:2.25;margin-bottom:11px}
+  .enter{margin-top:25px;height:50px}
+  h1{margin-top:14px;margin-bottom:16px}
+}
 @media(max-width:1050px){
   #copy{font-size:16px;width:37vw}
   .num{margin-right:6px;font-size:11px}
@@ -134,9 +141,9 @@ dialog small{color:var(--muted)}
   .open nav{display:none}
   .open .shelf{height:70px}
   .open .hero{min-height:410px}
-  .open .intro{position:absolute;top:0;padding:18px}
+  .open .intro{display:block;padding:8px 0 18px}
   .open h1{font-size:26px}
-  .open #copy{font-size:13px}
+  .open #copy{font-size:13px;padding:0;border:0;margin-top:8px}
   .open #desk{gap:8px;min-height:130px;padding:16px 0}
   #desk>:is(button,select,input){padding:8px 14px;font-size:13px}
   #desk output{width:100%;text-align:center}
