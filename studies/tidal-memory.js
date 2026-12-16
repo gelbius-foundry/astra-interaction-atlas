@@ -75,11 +75,14 @@ export default function tide({canvas,desk,invalidate}) {
       for(let k=0;k<3;k++) pixels.data[j+k]+=d
     }
     g.putImageData(pixels,0,0)
+  }
+  function sync() {
     range.value=phase*100
-    status.value=`Tide ${Math.round(phase*100)}% · ${strokes.length} marks`
+    status.value=`Tide ${Math.round(phase*100)}% · ${strokes.length} mark${strokes.length===1?'':'s'}`
     recall.disabled=clear.disabled=strokes.length===0
   }
-  function set(value) { phase=value; base=null; invalidate() }
+  sync()
+  function set(value) { phase=value; base=null; sync(); invalidate() }
   range.oninput=()=>set(range.value/100)
   recall.onclick=()=>set(strokes[recallIndex++%strokes.length].phase)
   clear.onclick=()=>{ strokes.length=0; set(phase) }
@@ -93,11 +96,11 @@ export default function tide({canvas,desk,invalidate}) {
         if(!sky){
           if(strokes.length>=36) strokes.shift()
           strokes.push({phase,points:[]})
-          base=null
+          sync()
         }
       }
       if(sky) set(x)
-      else if(strokes.length && strokes.at(-1).points.length<900) strokes.at(-1).points.push([x,y])
+      else if(strokes.length && strokes.at(-1).points.length<900) strokes.at(-1).points.push([x,Math.max(y,horizon)])
     },
     draw(t){
       if(!base) landscape()
