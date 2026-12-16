@@ -79,7 +79,7 @@ body:not(.open):is([data-art="afterimage"],[data-art="tidal-memory"],[data-art="
 .open .intro{display:flex;align-items:center;gap:24px;padding:10px 0 24px}
 .open h1{font-size:36px;letter-spacing:-.055em;margin:0;flex-shrink:0}
 .open #copy{font-size:14px;width:auto;color:#bdbfca;max-width:500px;border-left:1px solid var(--line);padding-left:24px}
-.open .shelf{position:absolute;right:var(--pad);top:0;height:clamp(78px,11svh,124px);padding:0;display:flex}
+.open .shelf{position:absolute;z-index:3;right:var(--pad);top:0;height:clamp(78px,11svh,124px);padding:0;display:flex}
 .open .row{margin:0}
 .open nav{margin-right:183px}
 .open #desk{min-height:110px;display:flex;justify-content:center;align-content:center;flex-wrap:wrap;gap:14px;padding:24px 0}
