@@ -60,9 +60,16 @@ function updateMotion() {
   $('#motion use').setAttribute('href', stopped ? '#play' : '#pause')
   if (paused) current?.stop?.()
 }
+function selection() {
+  const [mode, slug] = location.hash.slice(1).split('/')
+  const expanded = mode === 'study'
+  return [Math.max(0, studies.findIndex(s => s.slug === (expanded ? slug : mode))), expanded]
+}
 function step(delta) {
-  const study = studies[(index + delta + studies.length) % studies.length]
-  location.hash = (open ? 'study/' : '') + study.slug
+  // The hash changes synchronously, but hashchange may trail rapid key presses.
+  const [selected, expanded] = selection()
+  const study = studies[(selected + delta + studies.length) % studies.length]
+  location.hash = (expanded ? 'study/' : '') + study.slug
 }
 $('#motion').onclick = () => {
   paused = current?.frozen ? false : !paused
@@ -76,10 +83,8 @@ dialog.onclick = e => { if (e.target === dialog) dialog.close() }
 function invalidate() { dirty = true }
 
 function route() {
-  const [mode, slug] = location.hash.slice(1).split('/')
   const prev = index
-  open = mode === 'study'
-  index = Math.max(0, studies.findIndex(s => s.slug === (open ? slug : mode)))
+  ;[index, open] = selection()
   const s = studies[index]
   document.body.classList.toggle('open', open)
   document.body.dataset.art = s.slug
