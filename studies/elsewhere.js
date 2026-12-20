@@ -48,6 +48,17 @@ export default function elsewhere({canvas,desk,invalidate,motion}) {
   back.onclick=()=>travel(0,true)
   sun.onclick=()=>travel(0)
   moon.onclick=()=>travel(1)
+  // Keep browser zoom and page scrolling outside the focused instrument.
+  let lastWheel=-Infinity
+  canvas.onwheel=(e)=>{
+    if(e.ctrlKey||e.metaKey||document.activeElement!==canvas||!document.body.classList.contains('open'))return
+    const gap=e.timeStamp-lastWheel
+    lastWheel=e.timeStamp
+    if(Math.abs(e.deltaY)<Math.abs(e.deltaX))return
+    e.preventDefault()
+    if(gap<240||animation||contacts.size)return
+    travel(closest(e.offsetX/canvas.clientWidth,e.offsetY/canvas.clientHeight),e.deltaY>0)
+  }
   sync()
 
   function zoom(outer,inner,door,p){
@@ -63,7 +74,11 @@ export default function elsewhere({canvas,desk,invalidate,motion}) {
     c.clip()
     const scale=.38+.62*p
     c.globalAlpha=Math.min(1,p*5)
-    c.drawImage(plate(inner),cx-w*scale/2,cy-h*scale/2,w*scale,h*scale)
+    // Fill the aperture even on very wide screens where the scaled child
+    // would otherwise expose a straight horizontal edge during the zoom.
+    const iw=Math.max(w*scale,Math.min(2*r*k,w+2*Math.abs(cx-w/2)))
+    const ih=Math.max(h*scale,Math.min(2*r*k,h+2*Math.abs(cy-h/2)))
+    c.drawImage(plate(inner),cx-iw/2,cy-ih/2,iw,ih)
     c.restore()
   }
   function span(){

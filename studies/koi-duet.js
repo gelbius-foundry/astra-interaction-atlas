@@ -104,16 +104,48 @@ function pond(w,h){
   return bg
 }
 
-export default function duet({canvas,desk,invalidate}){
-  desk.innerHTML=`<button>Pair window</button><output></output><button>Clear trails</button>`
-  const [pair,label,clear]=desk.children
+// Travel by distance, not pointer event count. The two trails have different
+// lengths but meet their endpoints on the same beat, in either window.
+function swimmer(path,phase){
+  const lengths=path.map(([x,y,start],i)=>!i||start?0:Math.hypot(x-path[i-1][0],y-path[i-1][1]))
+  const total=lengths.reduce((sum,v)=>sum+v,0)
+  if(!total)return
+  let remaining=total*(1-cos(phase*tau))/2
+  for(let i=1;i<path.length;i++){
+    if(lengths[i]>0 && remaining<=lengths[i]){
+      const f=remaining/lengths[i]
+      const [x,y]=path[i-1]
+      const dx=path[i][0]-x,dy=path[i][1]-y
+      return [x+dx*f,y+dy*f,Math.atan2(dy,dx)+(phase>.5?PI:0)]
+    }
+    remaining-=lengths[i]
+  }
+}
+
+export default function duet({canvas,desk,invalidate,resume,motion}){
+  desk.innerHTML=`<button>Pair window</button><output></output><button disabled>Play duet</button><button>Clear trails</button>`
+  const [pair,label,play,clear]=desk.children
   const c=canvas.getContext('2d')
   const contacts=new Map()
   const koi=[0,1].map(()=>({path:[],head:null,angle:0}))
-  let bg,channel,role=0,connected=false,timeout
+  let bg,channel,role=0,connected=false,timeout,epoch=0,independent=false
   const room=new URL(location.href).searchParams.get('pond')
   const supported=typeof BroadcastChannel!=='undefined'
   function send(data){channel?.postMessage(data)}
+  function playback(time){
+    epoch=time
+    play.textContent=epoch?'Stop duet':'Play duet'
+    play.setAttribute('aria-pressed',!!epoch)
+    invalidate()
+  }
+  play.onclick=()=>{
+    if(!epoch)resume()
+    playback(epoch?0:Date.now())
+    send({kind:'play',time:epoch})
+  }
+  function canPlay(){
+    play.disabled=!koi.some(k=>k.path.some(([x,y,begin],i)=>i&&!begin&&(k.path[i-1][0]!==x||k.path[i-1][1]!==y)))
+  }
   function sync(){
     label.value=connected?`${names[role]} · windows linked`:'Solo · two fingers'
     pair.textContent=channel?'Unpair':'Pair window'
@@ -121,9 +153,11 @@ export default function duet({canvas,desk,invalidate}){
   }
   function clearInk(){
     for(const k of koi){k.path=[];k.head=null}
-    invalidate()
+    playback(0)
+    canPlay()
   }
   function stroke(i,x,y,begin){
+    if(epoch)playback(0)
     const k=koi[i]
     if(k.head&&!begin){
       const dx=(x-k.head[0])*canvas.width,dy=(y-k.head[1])*canvas.height
@@ -132,6 +166,7 @@ export default function duet({canvas,desk,invalidate}){
     k.head=[x,y]
     k.path.push([x,y,begin])
     if(k.path.length>600)k.path.shift()
+    canPlay()
     invalidate()
   }
   function leave(){
@@ -153,12 +188,17 @@ export default function duet({canvas,desk,invalidate}){
       if(data.kind==='leave'){leave();return}
       if(data.kind==='hello'||data.kind==='welcome'){
         clearTimeout(timeout)
-        if(data.kind==='hello')send({kind:'welcome',koi})
-        else data.koi.forEach((value,i)=>Object.assign(koi[i],value))
+        if(data.kind==='hello')send({kind:'welcome',koi,epoch})
+        else {
+          data.koi.forEach((value,i)=>Object.assign(koi[i],value))
+          canPlay()
+          if(motion())playback(data.epoch)
+        }
         contacts.clear()
         connected=true
         sync()
       } else if(data.kind==='clear')clearInk()
+      else if(data.kind==='play'&&motion())playback(data.time)
       else if(data.kind==='stroke')stroke(1-role,data.x,data.y,data.begin)
     }
     sync()
@@ -194,10 +234,12 @@ export default function duet({canvas,desk,invalidate}){
   return {
     fps:32,
     dispose:leave,
+    stop(){playback(0)},
     resize(){bg=null},
     input(kind,x,y,id){
       if(kind==='down'){
         if(connected&&contacts.size)return
+        independent=contacts.size>0
         contacts.set(id,contacts.size?1-contacts.values().next().value:role)
       }
       if(!contacts.has(id))return
@@ -206,7 +248,7 @@ export default function duet({canvas,desk,invalidate}){
       const begin=kind==='down'
       stroke(i,x,y,begin)
       if(connected)send({kind:'stroke',x,y,begin})
-      else if(contacts.size===1)stroke(1-i,1-x,1-y,begin)
+      else if(!independent)stroke(1-i,1-x,1-y,begin)
     },
     draw(t){
       const {width:w,height:h}=canvas,d=Math.min(w,h)
@@ -217,10 +259,12 @@ export default function duet({canvas,desk,invalidate}){
         const a=t*.43+i*PI+.74
         const rx=Math.min(w*.26,d*.37),ry=Math.min(h*.25,d*.28)
         const point=u=>[w/2+rx*cos(u),h/2+ry*sin(u)]
-        const [x,y]=k.head?[k.head[0]*w,k.head[1]*h]:point(a)
-        const direction=k.head?k.angle:Math.atan2(ry*cos(a),-rx*sin(a))
+        const [u,v]=k.head?[k.head[0]*w,k.head[1]*h]:point(a)
+        const heading=k.head?k.angle:Math.atan2(ry*cos(a),-rx*sin(a))
         const trail=k.head?k.path.map(([u,v,start])=>[u*w,v*h,start]):
           Array.from({length:100},(_,j)=>point(a-(99-j)*.027))
+        const pose=epoch&&k.head?swimmer(trail,((Date.now()-epoch)%6000)/6000):null
+        const [x,y,direction]=pose||[u,v,heading]
         for(let j=1;j<trail.length;j++){
           const [u,v,breakHere]=trail[j]
           if(breakHere)continue

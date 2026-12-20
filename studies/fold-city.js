@@ -1,11 +1,11 @@
 const stops=['Bay','Union','Park','Canal','Hill','East','Pier']
-const {sin,cos,PI}=Math
+const {PI}=Math
 const station=i=>.088+i*.824/(stops.length-1)
 const level=i=>[.60,.46,.46,.61,.61,.44,.44][i]
 const ink='#172d46',red='#e73523',paper='#fbf1d7'
 
 // The map is printed just once per size. Its two inner panels are projected
-// in thin strips so their labels, streets and rail line all crease together.
+// in thin strips so streets and rail crease together beneath the labels.
 function print(w,h){
   const sheet=document.createElement('canvas')
   sheet.width=w;sheet.height=h
@@ -70,15 +70,9 @@ function print(w,h){
   }
   c.lineTo(w,h*level(6))
   line(paper,width*1.96);line(ink,width*1.42);line(red,width)
-  c.textAlign='center'
-  for(const [i,name] of stops.entries()){
+  for(const i of stops.keys()){
     const x=station(i)*w,y=level(i)*h
     c.fillStyle=paper;c.beginPath();c.arc(x,y,width,0,2*PI);c.fill();line(ink,width*.33)
-    c.fillStyle=ink
-    const s=Math.min(w*.036,d*.038)
-    c.font=`800 ${s}px Manrope, sans-serif`
-    const base=y+(i%2?-.084:.113)*d
-    c.lineWidth=5;c.strokeStyle=paper;c.strokeText(name,x,base);c.fillText(name,x,base)
   }
   const pixels=c.getImageData(0,0,w,h)
   for(let i=0;i<pixels.data.length;i+=4){
@@ -100,12 +94,13 @@ export default function fold({canvas,desk,motion,invalidate}){
     select.onchange=()=>{start=null;progress=goal=0;sync()}
   }
   first.selectedIndex=a;second.selectedIndex=b
+  function saving(){return goal?4*(b-a)-1:0}
   function sync(){
     const diff= Math.abs(first.selectedIndex-second.selectedIndex)
     foldButton.disabled=!diff
     reset.disabled=!goal && !progress && start==null
     status.value=start!=null?`From ${stops[start]} · pick a stop`:
-      goal?`${(6-(b-a))*4} min · saved ${(b-a)*4} min`:'24 min · Bay to Pier'
+      goal?`${24-saving()} min · saved ${saving()} min`:'24 min · Bay to Pier'
     invalidate()
   }
   function foldTo(u,v){
@@ -113,7 +108,7 @@ export default function fold({canvas,desk,motion,invalidate}){
     first.selectedIndex=u;second.selectedIndex=v
     a=Math.min(u,v);b=Math.max(u,v)
     start=candidate=null
-    progress=motion()?0:1
+    progress=motion()?progress:1
     goal=1
     distance=0
     sync()
@@ -160,8 +155,10 @@ export default function fold({canvas,desk,motion,invalidate}){
         first.selectedIndex=start
         second.selectedIndex=i
         a=Math.min(start,i);b=Math.max(start,i)
-        progress=.42;goal=0
+        progress=Math.min(.58,.22+Math.abs(x-(.035+station(start)*.93))*.65);goal=0
         sync()
+      }else if(kind==='move'&&progress&&candidate===i){
+        progress=0;sync()
       }else if(kind==='up'&&candidate!=null){
         const from=candidate
         candidate=null
@@ -186,10 +183,10 @@ export default function fold({canvas,desk,motion,invalidate}){
       }
       const p=progress**2*(3-2*progress)
       const L=station(a)*w,R=station(b)*w
-      const collapse=(R-L)*p*.95
+      const collapse=(R-L-Math.min(d*.089,(R-L)*.55))*p
       const middle=R-L-collapse
       const left=L+collapse/2,right=R-collapse/2
-      const lift=Math.min(d*.128,(R-L)*.26)*Math.sin(p*1.75)
+      const lift=Math.min(d*.095,(R-L)*.26)*Math.sin(p*1.75)
       c.fillStyle=ink;c.fillRect(0,0,W,H)
       c.save()
       c.translate((W-w)/2,(H-h)/2)
@@ -221,16 +218,37 @@ export default function fold({canvas,desk,motion,invalidate}){
         marker(left,level(a)*h,d*.031)
         marker(right,level(b)*h,d*.031)
       }
+      c.fillStyle=ink
+      c.textAlign='center'
+      c.lineWidth=d*.011
+      c.strokeStyle=paper
+      c.lineJoin='round'
+      c.font=`800 ${Math.min(w*.036,d*.038)}px Manrope, sans-serif`
+      for (const [i,name] of stops.entries()){
+        if(p>0 && i>a && i<b)continue
+        const x=station(i)*w+(i<=a?1:-1)*collapse/2
+        const side=p && i===a?-1:p && i===b?1:0
+        const u=x+side*p*d*.033
+        const v=level(i)*h+((side?side<0:i%2)?-.084:.113)*d
+        c.strokeText(name,u,v)
+        c.fillText(name,u,v)
+      }
       // Train runs on the same projected track, bypassing collapsed stops.
       if(candidate==null&&progress===goal){
-        const length=6-(goal?b-a:0)
+        // Each ordinary segment costs four minutes. A fold is a one-minute transfer.
+        const length=6-saving()/4
         distance=(distance+dt*.76)%(length+.8)
         const position=Math.min(distance,length)
-        const pos=position+(goal&&position>=a?b-a:0)
+        if(goal&&position>=a&&position<a+.25){
+          const f=(position-a)*4
+          marker(left+f*middle,(level(a)*(1-f)+level(b)*f)*h,d*.026)
+        }else{
+        const pos=position+(goal&&position>=a+.25?saving()/4:0)
         const i=Math.min(5,Math.floor(pos)),fraction=pos-i
         const y=level(i)+(level(i+1)-level(i))*Math.min(1,Math.max(0,(fraction-.235)/.53))
         const x=station(pos)*w+(goal?(pos>=b?-1:1)*collapse/2:0)
         marker(x,y*h,d*.026)
+        }
       }
       c.restore()
       c.fillStyle=paper;c.textAlign='left'
@@ -238,7 +256,7 @@ export default function fold({canvas,desk,motion,invalidate}){
       c.fillText('M  /  07     BAY — PIER',W*.035,H*.065)
       c.textAlign='right'
       c.fillStyle='#ffdb54'
-      c.fillText(`${24-(goal?4*(b-a):0)} MIN`,W*.965,H*.065)
+      c.fillText(`${24-saving()} MIN`,W*.965,H*.065)
     }
   }
 }
