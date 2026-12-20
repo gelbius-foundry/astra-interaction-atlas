@@ -96,6 +96,7 @@ async function check(width, height, mobile) {
       await click('Pause motion')
       await page.locator('select').selectOption('Cobalt')
       assert.match(await text(), /Frame \d\d \/ 15/)
+      if(!mobile)await click('Resume motion')
     } else if (i === 2) {
       await drag(0.2)
       await click('Recall mark')
