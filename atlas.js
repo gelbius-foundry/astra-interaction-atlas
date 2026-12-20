@@ -3,6 +3,9 @@ import horse from './studies/afterimage.js'
 import tide from './studies/tidal-memory.js'
 import press from './studies/glyph-press.js'
 import bloom from './studies/night-bloom.js'
+import elsewhere from './studies/elsewhere.js'
+import fold from './studies/fold-city.js'
+import koi from './studies/koi-duet.js'
 
 const studies = [
   {
@@ -50,6 +53,38 @@ const studies = [
     hint: 'Tap to grow',
     guide: 'Tap or press Space in rhythm. Longer pauses grow longer petals. Start fresh for a blank seed.',
   },
+  {
+    title: 'Elsewhere',
+    genre: 'Spatial browsing',
+    color: '#ffab6d',
+    create: elsewhere,
+    copy: 'A story without pages. Travel through a sun or a moon to find another world inside it.',
+    hint: 'Tap a world or spread two fingers',
+    guide: 'Tap either orb or spread two fingers over it. Each opens a different scene. Pinch inward to retrace your path.',
+    framed: true,
+    multi: true,
+  },
+  {
+    title: 'Fold City',
+    genre: 'Paper navigation',
+    color: '#ffd663',
+    create: fold,
+    copy: 'What if you could fold a commute in half? Bring two stations together and ride the shortcut.',
+    hint: 'Drag between stations',
+    guide: 'Drag from one stop to another, or tap two stops. The hidden track drops out of your journey. Try a different fold.',
+    framed: true,
+  },
+  {
+    title: 'Koi Duet',
+    genre: 'Shared gestures',
+    color: '#76ebce',
+    create: koi,
+    copy: 'Two fish, one pond. Paint with both hands, or open a second window and draw across the glass.',
+    hint: 'Drag with one or two fingers',
+    guide: 'Drag to steer. Use two fingers for independent paths, or pair another window on this device to guide the other koi.',
+    framed: true,
+    multi: true,
+  },
 ]
 const $ = (selector) => document.querySelector(selector)
 const pad = (n) => String(n).padStart(2, '0')
@@ -68,10 +103,12 @@ let index,
   time = 0,
   last = 0
 
+$('.row h2 span').textContent = pad(studies.length)
 for (const [i, s] of studies.entries()) {
   s.slug = s.title.toLowerCase().replace(' ', '-')
   const link = document.createElement('a')
   link.href = '#' + s.slug
+  if (i >= 5) link.className = 'new'
   link.innerHTML = `<span class="thumb"><img src="assets/${s.slug}.jpg" alt=""></span><span class="num">${pad(i + 1)}</span>${s.title}`
   rail.append(link)
 }
@@ -124,6 +161,7 @@ function route() {
   ;[index, open] = selection()
   const s = studies[index]
   document.body.classList.toggle('open', open)
+  document.body.classList.toggle('framed', !!s.framed)
   document.body.dataset.art = s.slug
   document.documentElement.style.setProperty('--accent', s.color)
   document.title = `${s.title} — Astra Interaction Atlas`
@@ -168,13 +206,14 @@ function route() {
       desk,
       invalidate,
       updateMotion,
+      motion: () => !paused && !dialog.open,
       resume() {
         paused = false
         updateMotion()
       },
     })
     desk.append(saveButton)
-    bindPointer(canvas)
+    bindPointer(canvas, s.multi)
     time = 0
   } else current.stop?.()
   updateMotion()
@@ -194,29 +233,29 @@ function resize() {
   invalidate()
 }
 
-function bindPointer(canvas) {
-  let pointer = null,
-    x = 0.5,
+function bindPointer(canvas, multi) {
+  const pointers = new Set()
+  let x = 0.5,
     y = 0.5
   function send(event, kind) {
     const r = canvas.getBoundingClientRect()
     x = Math.min(1, Math.max(0, (event.clientX - r.left) / r.width))
     y = Math.min(1, Math.max(0, (event.clientY - r.top) / r.height))
-    current.input(kind, x, y)
+    current.input(kind, x, y, event.pointerId)
     invalidate()
   }
   canvas.onpointerdown = (e) => {
-    if (pointer !== null || e.button !== 0) return
-    canvas.setPointerCapture((pointer = e.pointerId))
+    if (pointers.size >= (multi ? 2 : 1) || e.button !== 0) return
+    pointers.add(e.pointerId)
+    canvas.setPointerCapture(e.pointerId)
     send(e, 'down')
   }
   canvas.onpointermove = (e) => {
-    if (pointer === e.pointerId) send(e, 'move')
+    if (pointers.has(e.pointerId)) send(e, 'move')
   }
   canvas.onpointerup = canvas.onpointercancel = (e) => {
-    if (pointer === e.pointerId) {
-      pointer = null
-      send(e, 'up')
+    if (pointers.delete(e.pointerId)) {
+      send(e, e.type === 'pointercancel' && multi ? 'cancel' : 'up')
     }
   }
   canvas.onkeydown = (e) => {
@@ -224,6 +263,11 @@ function bindPointer(canvas) {
     if (e.key !== ' ' && !e.key.startsWith('Arrow')) return
     e.preventDefault()
     e.stopPropagation()
+    if (current.key) {
+      current.key(e.key)
+      invalidate()
+      return
+    }
     if (!e.repeat) current.input('down', x, y)
     x = Math.min(0.99, Math.max(0.01, x + 0.055 * ((e.key === 'ArrowRight') - (e.key === 'ArrowLeft'))))
     y = Math.min(0.99, Math.max(0.01, y + 0.055 * ((e.key === 'ArrowDown') - (e.key === 'ArrowUp'))))
@@ -231,6 +275,7 @@ function bindPointer(canvas) {
     invalidate()
   }
   canvas.onkeyup = (e) => {
+    if (current.key) return
     if (!open && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return
     if (e.key === ' ' || e.key.startsWith('Arrow')) {
       current.input('up', x, y)
@@ -238,7 +283,7 @@ function bindPointer(canvas) {
     }
   }
   canvas.onblur = () => {
-    if (pointer === null) current.release?.()
+    if (!pointers.size) current.release?.()
   }
 }
 saveButton.onclick = () => {
