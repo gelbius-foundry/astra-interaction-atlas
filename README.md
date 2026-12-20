@@ -1,10 +1,36 @@
 # Astra — Interaction Atlas
 
-[**Play the gallery**](https://gelbius-foundry.github.io/astra-interaction-atlas/) · Five browser instruments created with GPT-6.3 Astra for Gelbius Foundry.
+[**Play the gallery**](https://gelbius-foundry.github.io/astra-interaction-atlas/) · Eight browser instruments created with GPT-6.3 Astra for Gelbius Foundry.
 
-[![The atlas showing Phase Loom and the five interactive studies](assets/atlas.jpg)](https://gelbius-foundry.github.io/astra-interaction-atlas/)
+[![The atlas showing Phase Loom and all eight interactive studies](assets/atlas.jpg)](https://gelbius-foundry.github.io/astra-interaction-atlas/)
 
-What can a gesture leave behind? In this response to [MiaAI Lab’s Fable 5.1 collection](https://github.com/MiaAI-Lab/Fable-5.1-100-HTML-Files), each piece remembers a different part of your input: a path, an exposure, a tide, a displacement, or a rhythm. Try the artwork on the gallery page, then **Enter study** to keep working with it. Save a still as a PNG. Switching to a different piece resets the current instrument.
+What can a gesture leave behind? In this response to [MiaAI Lab’s Fable 5.1 collection](https://github.com/MiaAI-Lab/Fable-5.1-100-HTML-Files), the first five pieces remember a path, an exposure, a tide, a displacement or a rhythm. The next three ask what happens when the gesture changes how you navigate, how far you travel, or who shares the controls. Try the artwork in the gallery, then **Enter study** to keep working with it or save a PNG.
+
+## New studies
+
+### 06 · [Elsewhere](https://gelbius-foundry.github.io/astra-interaction-atlas/#study/elsewhere) — [source](studies/elsewhere.js)
+
+[![Two portals in a landscape of mountains and a ringed planet](assets/elsewhere.jpg)](https://gelbius-foundry.github.io/astra-interaction-atlas/#study/elsewhere)
+
+Tap the sun or moon, spread two fingers, or drag upward to travel through a portal. Pull back before letting go to peek without committing. Pinch inward or drag down to reverse the journey. With the canvas focused, use the wheel, or select with **← / →**, enter with **Space**, and return with **↓**.
+
+Each choice in the full study becomes a browser history entry. Copy the address to share the last 64 choices, including loops. [Try a shortcut to the citadel](https://gelbius-foundry.github.io/astra-interaction-atlas/#study/elsewhere/0mm), then step back twice.
+
+### 07 · [Fold City](https://gelbius-foundry.github.io/astra-interaction-atlas/#study/fold-city) — [source](studies/fold-city.js)
+
+[![A seven-stop rail line across a paper city map](assets/fold-city.jpg)](https://gelbius-foundry.github.io/astra-interaction-atlas/#study/fold-city)
+
+Drag from Union to Hill, tap the two stations, or select them below the map. A real-time crease projects the city onto two paper panels. The train skips three four-minute segments in exchange for one minute crossing the fold. **Unfold** to try a different route. With the artwork focused, **← / →** change the second stop, **Space** folds, and **↓** unfolds.
+
+### 08 · [Koi Duet](https://gelbius-foundry.github.io/astra-interaction-atlas/#study/koi-duet) — [source](studies/koi-duet.js)
+
+[![Amber and Jade koi circling a shared pond](assets/koi-duet.jpg)](https://gelbius-foundry.github.io/astra-interaction-atlas/#study/koi-duet)
+
+Draw with one finger for mirrored paths, or two for independent ones. On a desktop, choose **Pair window** and put the windows side by side. One steers Amber, the other Jade. Drag in both, then choose **Play duet**: each fish follows its own path but reaches the end on the same beat.
+
+Pairing uses `BroadcastChannel` in the same browser on the same device. It requires a secure context (HTTPS or localhost) and permission to open a window. No strokes go to a server. **Clear trails** clears both views, and **Unpair** returns them to solo control. Paused windows do not auto-play a remote duet.
+
+## Original studies
 
 ### 01 · [Phase Loom](https://gelbius-foundry.github.io/astra-interaction-atlas/#study/phase-loom) — [source](studies/phase-loom.js)
 

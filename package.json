@@ -1,7 +1,7 @@
 {
   "name": "astra-interaction-atlas",
   "version": "1.0.0",
-  "description": "Five experiments in gesture, sound, time and form.",
+  "description": "Eight browser studies in gesture, sound, time, navigation and shared interaction.",
   "scripts": {
     "test": "node tools/check.mjs",
     "thumbs": "node tools/thumbs.mjs"

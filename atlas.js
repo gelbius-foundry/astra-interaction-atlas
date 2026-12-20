@@ -60,7 +60,8 @@ const studies = [
     create: elsewhere,
     copy: 'A story without pages. Travel through a sun or a moon to find another world inside it.',
     hint: 'Tap a world or spread two fingers',
-    guide: 'Tap either orb or spread two fingers over it. Each opens a different scene. Pinch inward to retrace your path.',
+    guide:
+      'Tap an orb or spread two fingers to enter. Pinch inward to go back. Share the URL to pass on your route.',
     framed: true,
     multi: true,
   },
@@ -71,7 +72,8 @@ const studies = [
     create: fold,
     copy: 'What if you could fold a commute in half? Bring two stations together and ride the shortcut.',
     hint: 'Drag between stations',
-    guide: 'Drag from one stop to another, or tap two stops. The hidden track drops out of your journey. Try a different fold.',
+    guide:
+      'Drag from one stop to another, or tap two stops. The hidden track drops out of your journey. Try a different fold.',
     framed: true,
   },
   {
@@ -81,7 +83,8 @@ const studies = [
     create: koi,
     copy: 'Two fish, one pond. Paint with both hands, or open a second window and draw across the glass.',
     hint: 'Drag with one or two fingers',
-    guide: 'Drag to steer. Use two fingers for independent paths, or pair another window on this device to guide the other koi.',
+    guide:
+      'Drag to steer both koi. Use two fingers or pair a second window to split control. Play the paths together.',
     framed: true,
     multi: true,
   },
@@ -158,8 +161,14 @@ function invalidate() {
 
 function route() {
   const prev = index
+  const wasOpen = open
   ;[index, open] = selection()
   const s = studies[index]
+  const path = location.hash.split('/')[2] || ''
+  if (prev === index && wasOpen && open && current.restorePath) {
+    current.restorePath(path)
+    return
+  }
   document.body.classList.toggle('open', open)
   document.body.classList.toggle('framed', !!s.framed)
   document.body.dataset.art = s.slug
@@ -207,6 +216,11 @@ function route() {
       invalidate,
       updateMotion,
       motion: () => !paused && !dialog.open,
+      setPath(path) {
+        const hash = '#study/' + s.slug + (path ? '/' + path : '')
+        $('.enter').href = hash
+        if (open && location.hash !== hash) history.pushState(null, '', hash)
+      },
       resume() {
         paused = false
         updateMotion()
@@ -216,6 +230,8 @@ function route() {
     bindPointer(canvas, s.multi)
     time = 0
   } else current.stop?.()
+  if (open) current.restorePath?.(path)
+  else if (current.path?.()) $('.enter').href += '/' + current.path()
   updateMotion()
   resize()
   if (open) stage.firstChild.focus({ preventScroll: true })

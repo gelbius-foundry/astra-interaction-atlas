@@ -316,24 +316,25 @@ h1 {
 }
 .latest {
   font-size: 13px;
-  letter-spacing:0;
-  gap:6px;
-  color:#ffd0a4;
-  padding:6px;
+  letter-spacing: 0;
+  gap: 6px;
+  color: #ffd0a4;
+  padding: 6px;
 }
-.latest:before, .new .thumb:before {
-  content:'';
-  width:6px;
-  height:6px;
-  background:#ffad6e;
-  border-radius:50%;
+.latest:before,
+.new .thumb:before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: #ffad6e;
+  border-radius: 50%;
 }
 .new .thumb:before {
-  position:absolute;
-  z-index:1;
-  top:10px;
-  right:10px;
-  box-shadow:0 0 0 3px #15121aa6;
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: 10px;
+  box-shadow: 0 0 0 3px #15121aa6;
 }
 .controls {
   gap: 9px;
@@ -428,7 +429,8 @@ canvas {
 #back {
   display: none;
 }
-body:not(.open):is(.framed,[data-art='afterimage'], [data-art='tidal-memory'], [data-art='glyph-press']) #stage {
+body:not(.open):is(.framed, [data-art='afterimage'], [data-art='tidal-memory'], [data-art='glyph-press'])
+  #stage {
   width: 55%;
   height: 93%;
   top: 3%;
@@ -436,7 +438,8 @@ body:not(.open):is(.framed,[data-art='afterimage'], [data-art='tidal-memory'], [
   border-radius: 18px;
   overflow: hidden;
 }
-body:not(.open):is(.framed,[data-art='afterimage'], [data-art='tidal-memory'], [data-art='glyph-press']) .hint {
+body:not(.open):is(.framed, [data-art='afterimage'], [data-art='tidal-memory'], [data-art='glyph-press'])
+  .hint {
   right: 27.5%;
   bottom: 7%;
   background: #08090bd9;
@@ -593,16 +596,18 @@ dialog small {
     margin-bottom: 16px;
   }
 }
-@media (min-width:761px) and (max-width:1140px) {
+@media (min-width: 761px) and (max-width: 1140px) {
   #rail {
-    display:flex;
-    overflow-x:auto;
-    margin:-7px;
-    padding:7px;
-    scrollbar-width:thin;
-    scrollbar-color:var(--line) transparent;
+    display: flex;
+    overflow-x: auto;
+    margin: -7px;
+    padding: 7px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
   }
-  #rail a {flex:0 0 140px}
+  #rail a {
+    flex: 0 0 140px;
+  }
 }
 @media (max-width: 1050px) {
   #copy {
@@ -672,7 +677,7 @@ dialog small {
     margin: 0 -6%;
     inset: auto;
   }
-  body:not(.open):is(.framed,[data-art='afterimage'], [data-art='tidal-memory'], [data-art='glyph-press'])
+  body:not(.open):is(.framed, [data-art='afterimage'], [data-art='tidal-memory'], [data-art='glyph-press'])
     .hero
     #stage {
     width: 100%;
@@ -712,7 +717,7 @@ dialog small {
   }
   .row h2 {
     font-size: 16px;
-    gap:6px;
+    gap: 6px;
   }
   .circle {
     width: 36px;
@@ -777,10 +782,16 @@ dialog small {
     text-align: center;
   }
 }
-@media(max-width:365px){
-  .row h2 span {display:none}
-  .controls {gap:5px}
-  #motion {margin-right:0}
+@media (max-width: 365px) {
+  .row h2 span {
+    display: none;
+  }
+  .controls {
+    gap: 5px;
+  }
+  #motion {
+    margin-right: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   * {
